@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gerenciador de Tarefas Avançado</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%236366F1' d='M21 7L9 19l-5.5-5.5l1.41-1.41L9 16.17L19.59 5.59L21 7z'/%3E%3C/svg%3E"
+      type="image/svg+xml"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header-content">
+        <!-- Div para organizar título e toggle -->
+        <h1>Minhas Tarefas Avançadas</h1>
+        <button
+          id="dark-mode-toggle"
+          class="btn btn-icon btn-secondary"
+          title="Alternar Tema Escuro"
+        >
+          <!-- Ícone da Lua para Dark Mode -->
+          <svg
+            class="moon-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path
+              d="M12 21a9.004 9.004 0 0 1-8.634-6.601A5.002 5.002 0 0 0 5 13a7.004 7.004 0 0 0 7-7c.21 0 .42.013.628.033A9.004 9.004 0 0 1 12 21z"
+            ></path>
+          </svg>
+          <!-- Ícone do Sol para Light Mode (inicialmente escondido, alternará com JS) -->
+          <svg
+            class="sun-icon"
+            style="display: none"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path
+              d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM11 1h2v3h-2zm0 17h2v3h-2zm-6.28-2.66l1.42-1.42 2.12 2.12-1.42 1.42zm10.6-.72l-1.42 1.42-2.12-2.12 1.42-1.42zM4.92 4.92 7.05 7.05l1.41-1.41L6.34 3.51zm12.96 0L15.66 6.34l1.41 1.41L19.09 6.34zM1 11h3v2H1zm17 0h3v2h-3z"
+              transform="rotate(45 12 12)"
+            ></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="task-form-wrapper">
+        <button id="toggle-add-task-form" class="btn btn-primary btn-icon">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2z"></path>
+          </svg>
+          <span>Adicionar Tarefa</span>
+        </button>
+
+        <form id="task-form" class="task-form">
+          <input type="hidden" id="task-id" />
+          <div class="form-group">
+            <label for="task-title">Título da Tarefa:</label>
+            <input
+              type="text"
+              id="task-title"
+              placeholder="Ex: Comprar mantimentos"
+              required
+            />
+            <span class="error-message" id="task-title-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="task-description">Descrição:</label>
+            <textarea
+              id="task-description"
+              placeholder="Detalhes da tarefa..."
+            ></textarea>
+            <span class="error-message" id="task-description-error"></span>
+          </div>
+          <div class="form-group row">
+            <div class="col">
+              <label for="task-due-date">Data de Vencimento:</label>
+              <input type="date" id="task-due-date" />
+              <span class="error-message" id="task-due-date-error"></span>
+            </div>
+            <div class="col">
+              <label for="task-priority">Prioridade:</label>
+              <select id="task-priority">
+                <option value="low">Baixa</option>
+                <option value="medium" selected>Média</option>
+                <option value="high">Alta</option>
+              </select>
+              <span class="error-message" id="task-priority-error"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button
+              type="submit"
+              class="btn btn-success"
+              id="save-task-btn"
+              disabled
+            >
+              Salvar Tarefa
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="cancel-task-edit-btn"
+              style="display: none"
+            >
+              Cancelar Edição
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="dashboard-stats">
+        <div class="stat-card">
+          <h3>Total</h3>
+          <p id="total-tasks-count">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Ativas</h3>
+          <p id="active-tasks-count">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Concluídas</h3>
+          <p id="completed-tasks-count">0</p>
+        </div>
+      </div>
+
+      <div class="task-controls">
+        <div class="filters">
+          <label for="filter-status">Status:</label>
+          <select id="filter-status">
+            <option value="all">Todas</option>
+            <option value="active" selected>Ativas</option>
+            <option value="completed">Concluídas</option>
+          </select>
+
+          <label for="filter-priority">Prioridade:</label>
+          <select id="filter-priority">
+            <option value="all" selected>Todas</option>
+            <option value="low">Baixa</option>
+            <option value="medium">Média</option>
+            <option value="high">Alta</option>
+          </select>
+        </div>
+        <div class="sort-controls">
+          <label for="sort-by">Ordenar por:</label>
+          <select id="sort-by">
+            <option value="dueDateAsc">Data (mais antiga)</option>
+            <option value="dueDateDesc">Data (mais recente)</option>
+            <option value="priorityHigh">Prioridade (alta)</option>
+            <option value="priorityLow">Prioridade (baixa)</option>
+          </select>
+        </div>
+        <div class="search-control">
+          <label for="search-term">Buscar:</label>
+          <input
+            type="text"
+            id="search-term"
+            placeholder="Buscar por título ou descrição..."
+          />
+        </div>
+      </div>
+
+      <div id="task-list" class="task-list">
+        <p class="no-tasks-message">
+          Nenhuma tarefa encontrada. Adicione uma nova!
+        </p>
+      </div>
+    </div>
+    <!-- FIM DO div.container -->
+
+    <!-- Footer Moderno -->
+    <footer class="main-footer">
+      <div class="footer-content">
+        <p>
+          &copy; <span id="current-year"></span> Gerenciador de Tarefas. Todos
+          os direitos reservados.
+        </p>
+        <p>
+          Desenvolvido com <span class="heart-icon">❤️</span> por
+          <a
+            href="https://github.com/mateusoliveiradev1"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Mateus Oliveira</a
+          >
+        </p>
+        <!-- Você pode adicionar links para redes sociais aqui, se quiser -->
+        <!-- <div class="social-links">
+                <a href="#" target="_blank" title="GitHub"><img src="path/to/github-icon.png" alt="GitHub"></a>
+                <a href="#" target="_blank" title="LinkedIn"><img src="path/to/linkedin-icon.png" alt="LinkedIn"></a>
+            </div> -->
+      </div>
+    </footer>
+    <!-- FIM DO FOOTER -->
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Modal de Confirmação Customizado -->
+    <div id="confirmation-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Confirmação Necessária</h3>
+          <button type="button" class="modal-close-btn" aria-label="Fechar">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path
+                d="m16.192 6.344-4.192 4.192-4.192-4.192-1.416 1.416 4.192 4.192-4.192 4.192 1.416 1.416 4.192-4.192 4.192 4.192 1.416-1.416-4.192-4.192 4.192-4.192z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmation-message">
+            Tem certeza que deseja continuar com esta ação?
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button id="cancel-confirm-btn" class="btn btn-secondary">
+            Cancelar
+          </button>
+          <button id="confirm-action-btn" class="btn btn-danger">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- FIM DO MODAL -->
+
+    <!-- Scripts JS -->
+    <script type="module" src="assets/js/utils.js"></script>
+    <script type="module" src="assets/js/StorageManager.js"></script>
+    <script type="module" src="assets/js/TaskManager.js"></script>
+    <script type="module" src="assets/js/UIManager.js"></script>
+    <script type="module" src="assets/js/main.js"></script>
+  </body>
+</html>
